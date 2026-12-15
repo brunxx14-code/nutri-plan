@@ -25,6 +25,7 @@ const APP_SHELL = [
   "js/ticket.js",
   "js/favorites.js",
   "js/calendar.js",
+  "js/friends.js",
   "js/freeze.js",
   "js/tips.js",
   "manifest.webmanifest",
