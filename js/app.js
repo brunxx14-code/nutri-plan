@@ -1182,6 +1182,7 @@ function renderDashboard() {
       ${targets.exerciseKcal > 0 ? `<div class="ring-sport-note">🏃 +${targets.exerciseKcal} kcal/día de media por tu deporte, ya incluidas arriba</div>` : ""}
     </div>
     ${renderTodayCard()}
+    ${planbCardHtml()}
     ${challengeCardHtml()}
     ${renderProgressCard()}
     ${budgetHtml}
@@ -1203,6 +1204,7 @@ function renderDashboard() {
   el.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => showView(b.dataset.goto)));
   bindUpNextCard(el);
   bindTipCard(el);
+  bindPlanbCard(el);
   bindTodayCard();
   bindLevelChip(el);
   bindProgressCard();

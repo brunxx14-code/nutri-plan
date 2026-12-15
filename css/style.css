@@ -1672,3 +1672,32 @@ button.streak-chip { font: inherit; border: none; cursor: pointer; }
 .allergen-line { font-size: 13px; color: var(--red); margin: -6px 0 10px; }
 .allergen-line.ok { color: var(--green-dark); }
 .allergies-grid { max-height: none; margin-bottom: 14px; }
+
+/* ---------- Mi plan B (si… entonces…) ---------- */
+.planb-card {
+  position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 14px; margin-bottom: 16px; border-radius: 22px;
+  background: var(--card); border: 1px solid var(--border); color: var(--ink);
+}
+.planb-emoji { flex: none; width: 44px; height: 44px; border-radius: 14px; background: var(--green-light, var(--amber-light)); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.planb-body { flex: 1; min-width: 0; }
+.planb-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--green-dark); }
+.planb-text { margin: 4px 0 10px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.planb-when { margin: 4px 0 2px; font-size: 14px; line-height: 1.4; font-weight: 700; }
+.planb-then { margin: 0 0 10px; font-size: 14.5px; line-height: 1.45; }
+.planb-then-word { font-weight: 800; color: var(--green-dark); }
+.planb-card:has(.planb-next) .planb-body { padding-right: 36px; }
+.planb-next { position: absolute; top: 12px; right: 12px; background: var(--bg, var(--amber-light)); }
+.planb-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.planb-actions .btn { width: auto; }
+.planb-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; }
+.planb-item { border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px; background: var(--card); transition: border-color .15s ease, background-color .15s ease; }
+.planb-item.on { border-color: var(--green); }
+.planb-pick { display: flex; flex-direction: row; justify-content: flex-start; text-align: left; align-items: center; gap: 10px; margin: 0; cursor: pointer; font-weight: 700; font-size: 14px; }
+.planb-pick input { width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; flex: none; appearance: auto; -webkit-appearance: checkbox; accent-color: var(--green); }
+.planb-item-emoji { font-size: 18px; }
+.planb-then-field { display: none; margin-top: 8px; text-align: left; }
+.planb-item.on .planb-then-field { display: block; }
+.planb-then-label { display: block; font-size: 12px; font-weight: 800; color: var(--green-dark); margin-bottom: 4px; }
+.planb-then-field textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg, #fff); color: var(--ink); }
+.planb-source { margin-top: 12px; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .planb-item { transition: none; } }
