@@ -2219,6 +2219,7 @@ function openRecipeSheet(dayIdx, slotKey) {
   // con todo a mano, la pista de arriba lo celebra y anima a cocinar
   const updateIngTip = () => {
     const tip = body.querySelector(".ing-tip");
+    if (!tip || !ingRows.length || !ingRows[0].isConnected) return; // la hoja ya enseña otra cosa
     const all = ingRows.every((x) => x.classList.contains("got"));
     if (all !== tip.classList.contains("all-got")) {
       tip.classList.toggle("all-got", all);

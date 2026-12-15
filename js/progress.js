@@ -18,9 +18,7 @@ const WHTR_LEVELS = [
 const WAIST_MIN_CHANGE_CM = 1;
 const WAIST_MIN_SPAN_DAYS = 14;
 
-function fmt1(n) {
-  return (Math.round(n * 10) / 10).toString().replace(".", ",");
-}
+// fmt1 (un decimal con coma) viene de goals.js
 
 function signed(n) {
   return `${n > 0 ? "+" : n < 0 ? "−" : ""}${fmt1(Math.abs(n))}`;
