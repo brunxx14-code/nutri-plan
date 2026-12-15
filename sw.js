@@ -2,7 +2,7 @@
    Primero intenta la red (así los probadores siempre ven la última versión)
    y, si no hay conexión, sirve la copia guardada. */
 
-const CACHE = "nutriplan-v174";
+const CACHE = "nutriplan-v175";
 const REMINDER_CACHE = "nutriplan-reminders"; // los avisos que guarda la app (js/reminders.js)
 const APP_SHELL = [
   "./",
@@ -37,6 +37,7 @@ const APP_SHELL = [
   "js/tips.js",
   "js/reminders.js",
   "css/reminders.css",
+  "js/foodphoto.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
