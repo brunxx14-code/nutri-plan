@@ -22,6 +22,7 @@ const APP_SHELL = [
   "js/eatout.js",
   "js/share.js",
   "js/cook.js",
+  "js/ticket.js",
   "js/favorites.js",
   "js/calendar.js",
   "js/freeze.js",
