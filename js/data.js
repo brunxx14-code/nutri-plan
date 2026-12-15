@@ -1,27 +1,196 @@
+/* Fuentes científicas en las que se basan los cálculos, los alimentos y los
+   informes de la app. Se muestran como enlaces pequeños junto a cada
+   explicación ("📚 Mifflin 1990") para que cualquiera pueda comprobarlas. */
+const SOURCES = {
+  mifflin: { label: "Mifflin 1990", title: "Mifflin MD, St Jeor ST et al. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr, 1990.", url: "https://doi.org/10.1093/ajcn/51.2.241" },
+  frankenfield: { label: "Frankenfield 2005", title: "Frankenfield D et al. Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults: a systematic review. J Am Diet Assoc, 2005.", url: "https://doi.org/10.1016/j.jada.2005.02.005" },
+  fao: { label: "FAO/OMS 2004", title: "FAO/OMS/UNU. Human energy requirements. Informe de la consulta conjunta de expertos, 2004.", url: "https://www.fao.org/4/y5686e/y5686e00.htm" },
+  compendium: { label: "Compendio de actividades 2024", title: "Herrmann SD et al. 2024 Adult Compendium of Physical Activities. J Sport Health Sci, 2024.", url: "https://doi.org/10.1016/j.jshs.2023.10.010" },
+  jager: { label: "ISSN 2017", title: "Jäger R et al. International Society of Sports Nutrition Position Stand: protein and exercise. J Int Soc Sports Nutr, 2017.", url: "https://doi.org/10.1186/s12970-017-0177-8" },
+  morton: { label: "Morton 2018", title: "Morton RW et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength. Br J Sports Med, 2018.", url: "https://doi.org/10.1136/bjsports-2017-097608" },
+  helms: { label: "Helms 2014", title: "Helms ER, Aragon AA, Fitschen PJ. Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. J Int Soc Sports Nutr, 2014.", url: "https://doi.org/10.1186/1550-2783-11-20" },
+  garthe: { label: "Garthe 2011", title: "Garthe I et al. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. Int J Sport Nutr Exerc Metab, 2011.", url: "https://doi.org/10.1123/ijsnem.21.2.97" },
+  leidy: { label: "Leidy 2015", title: "Leidy HJ et al. The role of protein in weight loss and maintenance. Am J Clin Nutr, 2015.", url: "https://doi.org/10.3945/ajcn.114.084038" },
+  iraki: { label: "Iraki 2019", title: "Iraki J et al. Nutrition recommendations for bodybuilders in the off-season: a narrative review. Sports, 2019.", url: "https://doi.org/10.3390/sports7070154" },
+  slater: { label: "Slater 2019", title: "Slater GJ et al. Is an energy surplus required to maximize skeletal muscle hypertrophy associated with resistance training? Front Nutr, 2019.", url: "https://doi.org/10.3389/fnut.2019.00131" },
+  schoenfeld_aragon: { label: "Schoenfeld & Aragon 2018", title: "Schoenfeld BJ, Aragon AA. How much protein can the body use in a single meal for muscle-building? J Int Soc Sports Nutr, 2018.", url: "https://doi.org/10.1186/s12970-018-0215-1" },
+  hall: { label: "Hall 2011", title: "Hall KD et al. Quantification of the effect of energy imbalance on bodyweight. Lancet, 2011.", url: "https://doi.org/10.1016/S0140-6736(11)60812-X" },
+  efsa_fat: { label: "EFSA grasas 2010", title: "EFSA. Scientific Opinion on Dietary Reference Values for fats. EFSA Journal, 2010.", url: "https://doi.org/10.2903/j.efsa.2010.1461" },
+  efsa_carbs: { label: "EFSA carbohidratos y fibra 2010", title: "EFSA. Scientific Opinion on Dietary Reference Values for carbohydrates and dietary fibre. EFSA Journal, 2010.", url: "https://doi.org/10.2903/j.efsa.2010.1462" },
+  efsa_calcium: { label: "EFSA calcio 2015", title: "EFSA. Scientific Opinion on Dietary Reference Values for calcium. EFSA Journal, 2015.", url: "https://doi.org/10.2903/j.efsa.2015.4101" },
+  acsm: { label: "ACSM 2016", title: "Thomas DT, Erdman KA, Burke LM. Nutrition and Athletic Performance. Posicionamiento conjunto ACSM / Academy of Nutrition and Dietetics / Dietitians of Canada. Med Sci Sports Exerc, 2016.", url: "https://doi.org/10.1249/MSS.0000000000000852" },
+  who: { label: "OMS dieta sana", title: "Organización Mundial de la Salud. Alimentación sana (nota descriptiva).", url: "https://www.who.int/es/news-room/fact-sheets/detail/healthy-diet" },
+  who_sugars: { label: "OMS azúcares 2015", title: "OMS. Guideline: sugars intake for adults and children, 2015.", url: "https://www.who.int/publications/i/item/9789241549028" },
+  reynolds: { label: "Reynolds 2019", title: "Reynolds A et al. Carbohydrate quality and human health: a series of systematic reviews and meta-analyses. Lancet, 2019.", url: "https://doi.org/10.1016/S0140-6736(18)31809-9" },
+  predimed: { label: "PREDIMED 2018", title: "Estruch R et al. Primary prevention of cardiovascular disease with a Mediterranean diet supplemented with extra-virgin olive oil or nuts. N Engl J Med, 2018.", url: "https://doi.org/10.1056/NEJMoa1800389" },
+  kerksick: { label: "ISSN timing 2017", title: "Kerksick CM et al. International Society of Sports Nutrition position stand: nutrient timing. J Int Soc Sports Nutr, 2017.", url: "https://doi.org/10.1186/s12970-017-0189-4" },
+  schoenfeld_timing: { label: "Schoenfeld 2013", title: "Schoenfeld BJ, Aragon AA, Krieger JW. The effect of protein timing on muscle strength and hypertrophy: a meta-analysis. J Int Soc Sports Nutr, 2013.", url: "https://doi.org/10.1186/1550-2783-10-53" },
+  robinson: { label: "Robinson 2014", title: "Robinson E et al. A systematic review and meta-analysis examining the effect of eating rate on energy intake and hunger. Am J Clin Nutr, 2014.", url: "https://doi.org/10.3945/ajcn.113.081745" },
+  spiegel: { label: "Spiegel 2004", title: "Spiegel K et al. Sleep curtailment in healthy young men is associated with decreased leptin levels, elevated ghrelin levels, and increased hunger and appetite. Ann Intern Med, 2004.", url: "https://doi.org/10.7326/0003-4819-141-11-200412070-00008" },
+  nedeltcheva: { label: "Nedeltcheva 2010", title: "Nedeltcheva AV et al. Insufficient sleep undermines dietary efforts to reduce adiposity. Ann Intern Med, 2010.", url: "https://doi.org/10.7326/0003-4819-153-7-201010050-00006" },
+  westenhoefer: { label: "Westenhoefer 1999", title: "Westenhoefer J, Stunkard AJ, Pudel V. Validation of the flexible and rigid control dimensions of dietary restraint. Int J Eat Disord, 1999.", url: "https://pubmed.ncbi.nlm.nih.gov/10349584/" },
+  ducrot: { label: "Ducrot 2017", title: "Ducrot P et al. Meal planning is associated with food variety, diet quality and body weight status in a large sample of French adults. Int J Behav Nutr Phys Act, 2017.", url: "https://doi.org/10.1186/s12966-017-0461-7" },
+  dansinger: { label: "Dansinger 2005", title: "Dansinger ML et al. Comparison of the Atkins, Ornish, Weight Watchers, and Zone diets for weight loss and heart disease risk reduction. JAMA, 2005.", url: "https://doi.org/10.1001/jama.293.1.43" },
+  lally: { label: "Lally 2010", title: "Lally P et al. How are habits formed: modelling habit formation in the real world. Eur J Soc Psychol, 2010.", url: "https://doi.org/10.1002/ejsp.674" },
+  eu_allergens: { label: "Reglamento UE 1169/2011", title: "Reglamento (UE) 1169/2011 sobre la información alimentaria facilitada al consumidor, anexo II: sustancias que causan alergias o intolerancias.", url: "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32011R1169" },
+  eu_gluten: { label: "Reglamento UE 828/2014", title: "Reglamento de Ejecución (UE) 828/2014 sobre la información a los consumidores de la ausencia o presencia reducida de gluten en los alimentos.", url: "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32014R0828" },
+  efsa_lactose: { label: "EFSA lactosa 2010", title: "EFSA. Scientific Opinion on lactose thresholds in lactose intolerance and galactosaemia. EFSA Journal, 2010.", url: "https://doi.org/10.2903/j.efsa.2010.1777" },
+  mariotti: { label: "Mariotti 2019", title: "Mariotti F, Gardner CD. Dietary protein and amino acids in vegetarian diets: a review. Nutrients, 2019.", url: "https://doi.org/10.3390/nu11112661" },
+  hevia: { label: "Hevia-Larraín 2021", title: "Hevia-Larraín V et al. High-protein plant-based diet versus a protein-matched omnivorous diet to support resistance training adaptations. Sports Med, 2021.", url: "https://doi.org/10.1007/s40279-021-01434-9" },
+  usda: { label: "USDA FoodData Central", title: "Departamento de Agricultura de EE. UU. FoodData Central: composición de alimentos.", url: "https://fdc.nal.usda.gov/" },
+};
+
 /* Deportes con su equivalente metabólico (MET), usado para calcular una media
    de calorías quemadas: kcal/min = MET × 3.5 × peso(kg) / 200. */
-const SPORTS = {
-  running:   { label: "Correr / running", met: 9.8 },
-  caminar:   { label: "Caminar a paso ligero", met: 3.8 },
-  ciclismo:  { label: "Ciclismo", met: 7.5 },
-  natacion:  { label: "Natación", met: 8.0 },
-  pesas:     { label: "Musculación / pesas", met: 6.0 },
-  futbol:    { label: "Fútbol", met: 7.0 },
-  baloncesto:{ label: "Baloncesto", met: 6.5 },
-  tenis:     { label: "Tenis / pádel", met: 7.0 },
-  yoga:      { label: "Yoga / pilates", met: 3.0 },
-  hiit:      { label: "Crossfit / HIIT", met: 8.0 },
-  spinning:  { label: "Spinning / ciclo indoor", met: 8.5 },
-  boxeo:     { label: "Boxeo", met: 9.0 },
-  senderismo:{ label: "Senderismo", met: 6.0 },
-  otro:      { label: "Otro deporte", met: 5.0 },
+/* Categorías del buscador de deportes, en el orden en que se muestran. */
+const SPORT_CATEGORIES = {
+  resistencia: "Correr, caminar y bici",
+  gimnasio: "Gimnasio y fitness",
+  equipo: "Deportes de equipo",
+  raqueta: "Raqueta",
+  combate: "Combate y artes marciales",
+  agua: "Agua",
+  montana: "Montaña y nieve",
+  baile: "Baile",
+  cuerpo: "Cuerpo y mente",
+  otros: "Otros",
 };
+
+/* MET de cada deporte sacados del Compendio de Actividades Físicas para
+   adultos (Herrmann 2024 / Ainsworth 2011). Al lado de cada uno va la
+   actividad del Compendio que usamos; cuando hay varias intensidades
+   elegimos la "general" o la de un practicante aficionado.
+   aka = otras formas de buscarlo. Las claves antiguas (running, tenis,
+   yoga, hiit...) se mantienen para que los perfiles guardados sigan valiendo. */
+const SPORTS = {
+  // Correr, caminar y bici
+  running:     { label: "Correr / running", met: 9.8, cat: "resistencia", emoji: "🏃", aka: "correr footing jogging carrera" }, // running, 6 mph (10 min/mile)
+  trail:       { label: "Trail / correr por montaña", met: 9.0, cat: "resistencia", emoji: "⛰️", aka: "trail running cross" }, // running, cross country
+  caminar:     { label: "Caminar a paso ligero", met: 3.8, cat: "resistencia", emoji: "🚶", aka: "andar paseo marcha nordic" }, // walking, 3.0 mph
+  ciclismo:    { label: "Ciclismo", met: 7.5, cat: "resistencia", emoji: "🚴", aka: "bici bicicleta carretera" }, // bicycling, general
+  mtb:         { label: "Bici de montaña (MTB)", met: 8.5, cat: "resistencia", emoji: "🚵", aka: "mountain bike btt" }, // bicycling, mountain, general
+  spinning:    { label: "Spinning / ciclo indoor", met: 8.5, cat: "resistencia", emoji: "🚲", aka: "bici estatica cycling" }, // bicycling, stationary, 101-160 W, vigorous
+  eliptica:    { label: "Elíptica", met: 5.0, cat: "resistencia", emoji: "🏃", aka: "eliptica" }, // elliptical trainer, moderate effort
+  remo_maquina:{ label: "Remo en máquina", met: 7.0, cat: "resistencia", emoji: "🚣", aka: "remoergometro rowing" }, // rowing, stationary, 100 W, moderate
+  comba:       { label: "Saltar a la comba", met: 11.8, cat: "resistencia", emoji: "🪢", aka: "cuerda comba jump rope" }, // rope jumping, moderate
+  patinaje:    { label: "Patinaje en línea", met: 7.5, cat: "resistencia", emoji: "🛼", aka: "patines rollers" }, // roller blading (in-line skating), general
+  atletismo:   { label: "Atletismo (pista)", met: 10.0, cat: "resistencia", emoji: "🏃", aka: "velocidad saltos lanzamientos" }, // track and field (e.g., high jump, sprints)
+
+  // Gimnasio y fitness
+  pesas:       { label: "Musculación / pesas", met: 5.0, cat: "gimnasio", emoji: "🏋️", aka: "gym gimnasio fuerza hipertrofia" }, // resistance training, multiple exercises, 8-15 reps
+  crossfit:    { label: "Crossfit", met: 8.0, cat: "gimnasio", emoji: "🏋️", aka: "cross training wod" }, // circuit training, vigorous effort
+  hiit:        { label: "HIIT / circuitos", met: 8.0, cat: "gimnasio", emoji: "🔥", aka: "intervalos tabata funcional crossfit" }, // circuit training, vigorous effort
+  calistenia:  { label: "Calistenia", met: 3.8, cat: "gimnasio", emoji: "🤸", aka: "street workout dominadas flexiones peso corporal" }, // calisthenics, moderate effort
+  halterofilia:{ label: "Halterofilia / powerlifting", met: 6.0, cat: "gimnasio", emoji: "🏋️", aka: "powerlifting olimpico fuerza" }, // weight lifting, powerlifting or bodybuilding, vigorous
+  aerobic:     { label: "Aeróbic / step / zumba", met: 7.3, cat: "gimnasio", emoji: "💃", aka: "zumba step clases dirigidas body" }, // aerobic, general
+  bodypump:    { label: "Body pump / clases con pesas", met: 5.0, cat: "gimnasio", emoji: "🏋️", aka: "clases dirigidas pump" }, // resistance training, multiple exercises
+
+  // Deportes de equipo
+  futbol:      { label: "Fútbol / fútbol sala", met: 7.0, cat: "equipo", emoji: "⚽", aka: "futbol sala futsal soccer" }, // soccer, casual, general
+  baloncesto:  { label: "Baloncesto", met: 6.5, cat: "equipo", emoji: "🏀", aka: "basket basquet" }, // basketball, general
+  voleibol:    { label: "Voleibol", met: 4.0, cat: "equipo", emoji: "🏐", aka: "volley voley balonvolea" }, // volleyball, competitive, in gymnasium
+  voley_playa: { label: "Vóley playa", met: 8.0, cat: "equipo", emoji: "🏐", aka: "volley voley playa beach" }, // volleyball, beach, in sand
+  balonmano:   { label: "Balonmano", met: 12.0, cat: "equipo", emoji: "🤾", aka: "handball" }, // handball, general
+  rugby:       { label: "Rugby", met: 8.3, cat: "equipo", emoji: "🏉", aka: "rugby" }, // rugby, union, team, competitive
+  hockey:      { label: "Hockey (hierba / patines)", met: 7.8, cat: "equipo", emoji: "🏑", aka: "hockey hierba patines sala" }, // field hockey
+  hockey_hielo:{ label: "Hockey sobre hielo", met: 8.0, cat: "equipo", emoji: "🏒", aka: "hockey hielo" }, // ice hockey, general
+  waterpolo:   { label: "Waterpolo", met: 10.0, cat: "equipo", emoji: "🤽", aka: "water polo" }, // water polo
+  beisbol:     { label: "Béisbol / sóftbol", met: 5.0, cat: "equipo", emoji: "⚾", aka: "beisbol softbol baseball" }, // softball or baseball, fast or slow pitch, general
+  futbol_americano: { label: "Fútbol americano", met: 8.0, cat: "equipo", emoji: "🏈", aka: "football americano flag" }, // football, touch, flag, general
+  ultimate:    { label: "Ultimate frisbee", met: 8.0, cat: "equipo", emoji: "🥏", aka: "frisbee disco" }, // frisbee, ultimate
+
+  // Raqueta
+  tenis:       { label: "Tenis", met: 7.3, cat: "raqueta", emoji: "🎾", aka: "tennis" }, // tennis, general
+  padel:       { label: "Pádel", met: 6.0, cat: "raqueta", emoji: "🎾", aka: "padel paddle" }, // tennis, doubles (el pádel se juega siempre por parejas)
+  badminton:   { label: "Bádminton", met: 5.5, cat: "raqueta", emoji: "🏸", aka: "badminton" }, // badminton, social singles and doubles, general
+  squash:      { label: "Squash", met: 7.3, cat: "raqueta", emoji: "🎾", aka: "squash" }, // squash, general
+  ping_pong:   { label: "Ping pong / tenis de mesa", met: 4.0, cat: "raqueta", emoji: "🏓", aka: "ping pong tenis de mesa" }, // table tennis, ping pong
+  frontenis:   { label: "Frontón / frontenis", met: 7.0, cat: "raqueta", emoji: "🎾", aka: "fronton pelota vasca racquetball" }, // racquetball, general
+
+  // Combate y artes marciales
+  boxeo:       { label: "Boxeo", met: 7.8, cat: "combate", emoji: "🥊", aka: "boxing saco" }, // boxing, sparring
+  kickboxing:  { label: "Kickboxing / muay thai", met: 10.3, cat: "combate", emoji: "🥊", aka: "muay thai k1 kick artes marciales" }, // martial arts, moderate pace (kick boxing, Muay Thai)
+  karate:      { label: "Karate / taekwondo", met: 10.3, cat: "combate", emoji: "🥋", aka: "karate taekwondo kung fu artes marciales" }, // martial arts, moderate pace (karate, tae kwan do)
+  judo:        { label: "Judo / jiu-jitsu", met: 10.3, cat: "combate", emoji: "🥋", aka: "judo jiu jitsu bjj grappling artes marciales" }, // martial arts, moderate pace (judo, jujitsu)
+  mma:         { label: "MMA / artes marciales mixtas", met: 10.3, cat: "combate", emoji: "🥊", aka: "mma artes marciales mixtas" }, // martial arts, moderate pace
+  lucha:       { label: "Lucha", met: 6.0, cat: "combate", emoji: "🤼", aka: "lucha libre grecorromana wrestling" }, // wrestling (one match = 5 minutes)
+  esgrima:     { label: "Esgrima", met: 6.0, cat: "combate", emoji: "🤺", aka: "esgrima fencing" }, // fencing
+  defensa:     { label: "Defensa personal / krav maga", met: 5.3, cat: "combate", emoji: "🥋", aka: "krav maga defensa personal artes marciales" }, // martial arts, slower pace, novice
+
+  // Agua
+  natacion:    { label: "Natación", met: 8.0, cat: "agua", emoji: "🏊", aka: "nadar piscina largos" }, // swimming laps, freestyle, fast, light-moderate effort
+  aguas_abiertas: { label: "Natación en aguas abiertas", met: 6.0, cat: "agua", emoji: "🌊", aka: "mar lago" }, // swimming, lake, ocean, river
+  aquagym:     { label: "Aquagym", met: 5.3, cat: "agua", emoji: "💦", aka: "aquafitness aerobic agua" }, // water aerobics, water calisthenics
+  surf:        { label: "Surf / bodyboard", met: 3.0, cat: "agua", emoji: "🏄", aka: "surf bodyboard" }, // surfing, body or board, general
+  paddle_surf: { label: "Paddle surf (SUP)", met: 6.0, cat: "agua", emoji: "🏄", aka: "sup paddleboard tabla" }, // paddle boarding, standing
+  remo:        { label: "Remo / piragüismo / kayak", met: 5.8, cat: "agua", emoji: "🚣", aka: "piragua canoa kayak remo" }, // canoeing, rowing, kayaking, 4.0-5.9 mph, moderate
+  vela:        { label: "Vela / windsurf / kitesurf", met: 3.0, cat: "agua", emoji: "⛵", aka: "windsurf kitesurf kite navegar" }, // sailing, windsurfing, general
+  buceo:       { label: "Buceo / snorkel", met: 7.0, cat: "agua", emoji: "🤿", aka: "submarinismo snorkel" }, // skindiving, scuba diving, general
+
+  // Montaña y nieve
+  senderismo:  { label: "Senderismo", met: 6.0, cat: "montana", emoji: "🥾", aka: "montaña trekking excursion" }, // hiking, cross country
+  escalada:    { label: "Escalada / búlder", met: 5.8, cat: "montana", emoji: "🧗", aka: "boulder bulder rocodromo climbing" }, // climbing, rock, ascending or traversing, low-moderate
+  alpinismo:   { label: "Alpinismo / montañismo", met: 8.0, cat: "montana", emoji: "🏔️", aka: "montañismo ferrata" }, // climbing hills with 21-42 lb load
+  esqui:       { label: "Esquí alpino", met: 5.3, cat: "montana", emoji: "⛷️", aka: "esqui pista ski" }, // skiing, downhill, light to moderate effort, general
+  snowboard:   { label: "Snowboard", met: 5.3, cat: "montana", emoji: "🏂", aka: "snow tabla" }, // snowboarding, light effort, general
+  esqui_fondo: { label: "Esquí de fondo / travesía", met: 9.0, cat: "montana", emoji: "⛷️", aka: "esqui nordico skimo travesia" }, // skiing, cross country, moderate effort
+  raquetas:    { label: "Raquetas de nieve", met: 5.3, cat: "montana", emoji: "❄️", aka: "snowshoe" }, // snow shoeing, moderate effort
+  patinaje_hielo: { label: "Patinaje sobre hielo", met: 7.0, cat: "montana", emoji: "⛸️", aka: "hielo skating" }, // ice skating, general
+
+  // Baile
+  baile_latino:{ label: "Salsa / bachata / baile latino", met: 4.5, cat: "baile", emoji: "💃", aka: "salsa bachata merengue kizomba latino" }, // ethnic or cultural dancing (salsa, merengue...)
+  flamenco:    { label: "Flamenco / sevillanas", met: 4.5, cat: "baile", emoji: "💃", aka: "flamenco sevillanas" }, // ethnic or cultural dancing (flamenco)
+  baile_urbano:{ label: "Hip hop / baile urbano", met: 7.8, cat: "baile", emoji: "🕺", aka: "hip hop urbano breakdance reggaeton" }, // general dancing, fast
+  ballet:      { label: "Ballet / danza contemporánea", met: 5.0, cat: "baile", emoji: "🩰", aka: "ballet danza moderna jazz" }, // ballet, modern, or jazz, general
+  baile_salon: { label: "Baile de salón", met: 5.5, cat: "baile", emoji: "💃", aka: "salon vals tango swing" }, // ballroom, fast
+
+  // Cuerpo y mente
+  yoga:        { label: "Yoga", met: 2.5, cat: "cuerpo", emoji: "🧘", aka: "yoga hatha" }, // yoga, Hatha
+  power_yoga:  { label: "Yoga dinámico / power yoga", met: 4.0, cat: "cuerpo", emoji: "🧘", aka: "vinyasa ashtanga power" }, // yoga, Power
+  pilates:     { label: "Pilates", met: 3.0, cat: "cuerpo", emoji: "🤸", aka: "pilates reformer" }, // pilates, general
+  estiramientos:{ label: "Estiramientos / movilidad", met: 2.3, cat: "cuerpo", emoji: "🙆", aka: "stretching movilidad" }, // stretching, mild
+  tai_chi:     { label: "Tai chi / chi kung", met: 3.0, cat: "cuerpo", emoji: "☯️", aka: "taichi qigong" }, // tai chi, qi gong, general
+  barre:       { label: "Barre", met: 3.8, cat: "cuerpo", emoji: "🩰", aka: "barre" }, // calisthenics, moderate effort (equivalente)
+
+  // Otros
+  golf:        { label: "Golf", met: 4.8, cat: "otros", emoji: "⛳", aka: "golf" }, // golf, general
+  equitacion:  { label: "Equitación", met: 5.5, cat: "otros", emoji: "🏇", aka: "caballo hipica montar" }, // horseback riding, general
+  skate:       { label: "Skate", met: 5.0, cat: "otros", emoji: "🛹", aka: "skateboard monopatin longboard" }, // skateboarding, general, moderate effort
+  parkour:     { label: "Parkour", met: 8.0, cat: "otros", emoji: "🤸", aka: "freerunning" }, // calisthenics, vigorous effort (equivalente)
+  gimnasia:    { label: "Gimnasia artística / trampolín", met: 3.8, cat: "otros", emoji: "🤸", aka: "gimnasia ritmica artistica trampolin" }, // gymnastics, general
+  triatlon:    { label: "Triatlón", met: 8.5, cat: "otros", emoji: "🏅", aka: "triatlon duatlon ironman" }, // media de correr, nadar y bici a ritmo moderado
+  petanca:     { label: "Petanca / bolos", met: 3.0, cat: "otros", emoji: "🎳", aka: "petanca bolos bowling" }, // bowling
+  otro:        { label: "Otro deporte", met: 5.0, cat: "otros", emoji: "🏅", aka: "otro" },
+};
+
+/* "Otro deporte": el usuario escribe el nombre y elige la intensidad. Los MET
+   son los de los niveles del Compendio: ligera < 3, moderada 3–5,9,
+   intensa ≥ 6 (usamos un valor típico de cada tramo). */
+const OTHER_SPORT_INTENSITY = {
+  suave: { label: "Suave", met: 3.5 },
+  moderada: { label: "Moderada", met: 5.0 },
+  intensa: { label: "Intensa", met: 8.0 },
+};
+
+function sportMet(s) {
+  if (s.type === "otro" && OTHER_SPORT_INTENSITY[s.intensity]) return OTHER_SPORT_INTENSITY[s.intensity].met;
+  return (SPORTS[s.type] && SPORTS[s.type].met) || 5;
+}
+
+function sportLabel(s) {
+  if (s.type === "otro" && s.name) return s.name;
+  return (SPORTS[s.type] && SPORTS[s.type].label) || "deporte";
+}
+
+function sportEmoji(s) {
+  return (SPORTS[s.type] && SPORTS[s.type].emoji) || "🏅";
+}
 
 /* Informes breves sobre nutrición. Un subconjunto rota cada semana (ver
    getWeeklyArticles en app.js) para que siempre haya contenido nuevo. */
 const ARTICLES = [
   {
-    id: "proteina_clave", category: "Nutrición básica", readMins: 3,
+    id: "proteina_clave", refs: ["jager", "schoenfeld_aragon", "leidy"], category: "Nutrición básica", readMins: 3,
     title: "Por qué la proteína importa en cada comida",
     teaser: "No es solo cosa de culturistas: repartirla a lo largo del día mejora la saciedad y protege tu masa muscular.",
     body: [
@@ -31,7 +200,7 @@ const ARTICLES = [
     ],
   },
   {
-    id: "fibra_olvidada", category: "Digestión", readMins: 3,
+    id: "fibra_olvidada", refs: ["reynolds", "efsa_carbs"], category: "Digestión", readMins: 3,
     title: "Fibra: la gran olvidada de la dieta",
     teaser: "La mayoría de las dietas occidentales se quedan por debajo de la fibra recomendada, y eso tiene consecuencias más allá del tránsito intestinal.",
     body: [
@@ -41,7 +210,7 @@ const ARTICLES = [
     ],
   },
   {
-    id: "hidratacion", category: "Rendimiento", readMins: 2,
+    id: "hidratacion", refs: ["acsm"], category: "Rendimiento", readMins: 2,
     title: "Hidratación y rendimiento, dentro y fuera del gimnasio",
     teaser: "Perder solo un 2% de tu peso corporal en agua ya puede notarse en tu energía y tu concentración.",
     body: [
@@ -51,7 +220,7 @@ const ARTICLES = [
     ],
   },
   {
-    id: "no_alimentos_prohibidos", category: "Mentalidad", readMins: 3,
+    id: "no_alimentos_prohibidos", refs: ["westenhoefer"], category: "Mentalidad", readMins: 3,
     title: "El mito de los alimentos \"prohibidos\"",
     teaser: "Etiquetar comidas como buenas o malas suele generar más ansiedad con la comida, no menos.",
     body: [
@@ -61,7 +230,7 @@ const ARTICLES = [
     ],
   },
   {
-    id: "meal_prep", category: "Hábitos", readMins: 2,
+    id: "meal_prep", refs: ["ducrot"], category: "Hábitos", readMins: 2,
     title: "Por qué planificar tus comidas reduce el estrés",
     teaser: "La mayoría de las decisiones de comida poco saludables ocurren cuando no hay un plan y el hambre ya apremia.",
     body: [
@@ -71,7 +240,7 @@ const ARTICLES = [
     ],
   },
   {
-    id: "azucares_añadidos", category: "Nutrición básica", readMins: 3,
+    id: "azucares_añadidos", refs: ["who_sugars"], category: "Nutrición básica", readMins: 3,
     title: "Azúcares añadidos: cómo detectarlos",
     teaser: "No siempre está en la lista como \"azúcar\": a menudo se esconde bajo otros nombres en la etiqueta.",
     body: [
@@ -81,7 +250,7 @@ const ARTICLES = [
     ],
   },
   {
-    id: "grasas_saludables", category: "Nutrición básica", readMins: 2,
+    id: "grasas_saludables", refs: ["predimed", "efsa_fat"], category: "Nutrición básica", readMins: 2,
     title: "El papel de las grasas saludables",
     teaser: "Durante años se demonizó a las grasas en bloque, pero no todas cumplen la misma función.",
     body: [
@@ -91,27 +260,27 @@ const ARTICLES = [
     ],
   },
   {
-    id: "comer_despacio", category: "Hábitos", readMins: 2,
+    id: "comer_despacio", refs: ["robinson"], category: "Hábitos", readMins: 2,
     title: "Comer despacio y la sensación de saciedad",
     teaser: "El cerebro tarda varios minutos en recibir la señal de que ya has comido suficiente.",
     body: [
-      "La saciedad no es inmediata: el cuerpo necesita entre 15 y 20 minutos para procesar las señales hormonales que indican que ya has comido suficiente. Comer muy rápido suele traducirse en comer más de lo que realmente necesitas.",
+      "La saciedad no es inmediata: las señales hormonales que indican que ya has comido suficiente tardan un rato en llegar al cerebro. Los estudios que comparan comer rápido con comer despacio ven que, comiendo despacio, se come algo menos sin quedarse con más hambre.",
       "Masticar más despacio, dejar los cubiertos entre bocado y bocado, o comer sin pantallas de por medio, son formas sencillas de darle tiempo a esa señal para llegar.",
       "Es un ajuste pequeño, pero con el tiempo puede marcar una diferencia real en cuánta cantidad necesitas para sentirte satisfecho.",
     ],
   },
   {
-    id: "sueño_apetito", category: "Rendimiento", readMins: 3,
-    title: "Sueño, cortisol y apetito",
+    id: "sueño_apetito", refs: ["spiegel", "nedeltcheva"], category: "Rendimiento", readMins: 3,
+    title: "Sueño y apetito",
     teaser: "Dormir mal no solo te cansa: también altera las hormonas que regulan el hambre.",
     body: [
       "La falta de sueño reduce los niveles de leptina (la hormona que indica saciedad) y aumenta la grelina (la que estimula el apetito). El resultado práctico: más hambre, especialmente por alimentos densos en calorías.",
-      "También eleva el cortisol, lo que puede favorecer la retención de grasa abdominal y dificultar la recuperación muscular tras el entrenamiento.",
+      "Y cuando estás a dieta, dormir poco hace que pierdas más músculo y menos grasa: en un estudio, las mismas personas con la misma dieta perdieron un 55 % menos de grasa durmiendo 5,5 horas que durmiendo 8,5.",
       "Cuidar la alimentación sin cuidar el sueño es remar a medias: dormir de forma consistente es, en la práctica, parte de la estrategia nutricional, no un tema aparte.",
     ],
   },
   {
-    id: "micronutrientes", category: "Nutrición básica", readMins: 3,
+    id: "micronutrientes", refs: ["who"], category: "Nutrición básica", readMins: 3,
     title: "No solo de macros vive el cuerpo",
     teaser: "Puedes cumplir tus macros a la perfección y aun así tener carencias de vitaminas y minerales.",
     body: [
@@ -121,7 +290,7 @@ const ARTICLES = [
     ],
   },
   {
-    id: "timing_entrenamiento", category: "Rendimiento", readMins: 3,
+    id: "timing_entrenamiento", refs: ["kerksick", "schoenfeld_timing"], category: "Rendimiento", readMins: 3,
     title: "¿Importa cuándo comes respecto al entrenamiento?",
     teaser: "El timing ayuda a rendir mejor en el momento, pero pesa menos que el total del día.",
     body: [
@@ -131,7 +300,7 @@ const ARTICLES = [
     ],
   },
   {
-    id: "consistencia", category: "Mentalidad", readMins: 2,
+    id: "consistencia", refs: ["dansinger", "lally"], category: "Mentalidad", readMins: 2,
     title: "La consistencia pesa más que la perfección",
     teaser: "Un plan que cumples el 80% de las semanas gana casi siempre a uno perfecto que abandonas al mes.",
     body: [
@@ -144,24 +313,26 @@ const ARTICLES = [
 
 /* Roles nutricionales: explican en una frase por qué un alimento está en el plan. */
 const FOOD_ROLES = {
-  proteina_magra:  { label: "Proteína magra",      why: "Mucha proteína con poca grasa: ayuda a saciarte y a mantener el músculo." },
-  proteina_grasa:  { label: "Proteína + grasa",    why: "Proteína de calidad junto con grasas que aportan energía y sabor." },
-  carbohidrato:    { label: "Carbohidrato complejo", why: "Energía de liberación lenta para rendir durante el día o al entrenar." },
-  legumbre:        { label: "Legumbre",            why: "Proteína vegetal, fibra e hidratos de carbono, todo en uno." },
-  verdura:         { label: "Verdura",             why: "Vitaminas, minerales y fibra con muy pocas calorías." },
-  fruta:           { label: "Fruta",               why: "Vitaminas y azúcares naturales que dan energía rápida." },
-  grasa_saludable: { label: "Grasa saludable",     why: "Grasas insaturadas necesarias para las hormonas y la saciedad." },
-  lacteo:          { label: "Lácteo",              why: "Calcio y proteína de buena calidad." },
-  condimento:      { label: "Condimento",          why: "Aporta sabor con un impacto calórico casi nulo." },
+  proteina_magra:  { label: "Proteína magra",      why: "Mucha proteína con poca grasa: ayuda a saciarte y a mantener el músculo.", refs: ["leidy"] },
+  proteina_grasa:  { label: "Proteína + grasa",    why: "Proteína de calidad junto con grasas que aportan energía y sabor.", refs: ["jager"] },
+  carbohidrato:    { label: "Carbohidrato complejo", why: "Energía de liberación lenta para rendir durante el día o al entrenar.", refs: ["acsm", "reynolds"] },
+  legumbre:        { label: "Legumbre",            why: "Proteína vegetal, fibra e hidratos de carbono, todo en uno.", refs: ["who", "reynolds"] },
+  verdura:         { label: "Verdura",             why: "Vitaminas, minerales y fibra con muy pocas calorías.", refs: ["who"] },
+  fruta:           { label: "Fruta",               why: "Vitaminas y azúcares naturales que dan energía rápida.", refs: ["who"] },
+  grasa_saludable: { label: "Grasa saludable",     why: "Grasas insaturadas necesarias para las hormonas y la saciedad.", refs: ["predimed", "efsa_fat"] },
+  lacteo:          { label: "Lácteo",              why: "Calcio y proteína de buena calidad.", refs: ["efsa_calcium", "jager"] },
+  condimento:      { label: "Condimento",          why: "Aporta sabor con un impacto calórico casi nulo.", refs: [] },
 };
 
 /* Catálogo de alimentos con precios de referencia estilo Mercadona.
    unit: 'g' | 'ml' | 'ud'. price = precio por 100g / 100ml / 1 unidad.
-   Macros (kcal/prot/carbs/fat) referidas a la misma cantidad de referencia.
+   Macros (kcal/prot/carbs/fat) referidas a la misma cantidad de referencia y
+   SIEMPRE en crudo / tal como se compra, porque las recetas pesan los
+   ingredientes en crudo (valores de USDA FoodData Central y etiquetas).
    cat = clave de FOOD_ROLES, usada para explicar el alimento en la app. */
 const FOODS = {
   // Carnicería
-  pollo_pechuga:   { name: "Pechuga de pollo",        section: "Carnicería", unit: "g",  price: 0.60, kcal: 165, prot: 31,  carbs: 0,    fat: 3.6, cat: "proteina_magra" },
+  pollo_pechuga:   { name: "Pechuga de pollo",        section: "Carnicería", unit: "g",  price: 0.60, kcal: 120, prot: 22.5, carbs: 0,   fat: 2.6, cat: "proteina_magra" },
   pollo_muslo:     { name: "Contramuslo de pollo",     section: "Carnicería", unit: "g",  price: 0.45, kcal: 179, prot: 19,  carbs: 0,    fat: 11,  cat: "proteina_grasa" },
   pavo_filete:     { name: "Filete de pavo",           section: "Carnicería", unit: "g",  price: 0.72, kcal: 104, prot: 24,  carbs: 0,    fat: 1,   cat: "proteina_magra" },
   ternera_picada:  { name: "Carne picada de ternera",  section: "Carnicería", unit: "g",  price: 0.85, kcal: 198, prot: 18,  carbs: 0,    fat: 14,  cat: "proteina_grasa" },
@@ -179,6 +350,8 @@ const FOODS = {
   yogur_griego:    { name: "Yogur griego natural",      section: "Lácteos y huevos", unit: "ud", price: 0.62, kcal: 121, prot: 8,   carbs: 5,    fat: 8,   cat: "lacteo" },
   yogur_natural:   { name: "Yogur natural",             section: "Lácteos y huevos", unit: "ud", price: 0.30, kcal: 61,  prot: 4,   carbs: 6,    fat: 2.5, cat: "lacteo" },
   queso_fresco:    { name: "Queso fresco batido 0%",    section: "Lácteos y huevos", unit: "g",  price: 0.35, kcal: 45,  prot: 8,   carbs: 4,    fat: 0,   cat: "lacteo" },
+  claras_huevo:    { name: "Claras de huevo (brick)",   section: "Lácteos y huevos", unit: "g",  price: 0.30, kcal: 52,  prot: 11,  carbs: 0.7,  fat: 0.2, cat: "proteina_magra" },
+  yogur_soja:      { name: "Yogur de soja natural",     section: "Lácteos y huevos", unit: "ud", price: 0.35, kcal: 63,  prot: 5,   carbs: 2.6,  fat: 2.9, cat: "proteina_magra" },
   queso_curado:    { name: "Queso curado",              section: "Lácteos y huevos", unit: "g",  price: 1.60, kcal: 400, prot: 25,  carbs: 0,    fat: 33,  cat: "lacteo" },
 
   // Despensa
@@ -192,7 +365,13 @@ const FOODS = {
   aceite_oliva:    { name: "Aceite de oliva virgen extra", section: "Despensa", unit: "ml", price: 0.90, kcal: 884, prot: 0, carbs: 0, fat: 100, cat: "grasa_saludable" },
   almendras:       { name: "Almendras crudas",          section: "Despensa", unit: "g", price: 1.20, kcal: 579, prot: 21, carbs: 22, fat: 50,  cat: "grasa_saludable" },
   crema_cacahuete: { name: "Crema de cacahuete",        section: "Despensa", unit: "g", price: 0.90, kcal: 588, prot: 25, carbs: 20, fat: 50,  cat: "grasa_saludable" },
-  tofu:            { name: "Tofu firme",                section: "Despensa", unit: "g", price: 0.45, kcal: 76,  prot: 8,  carbs: 1.9, fat: 4.8, cat: "proteina_magra" },
+  tofu:            { name: "Tofu firme",                section: "Despensa", unit: "g", price: 0.45, kcal: 144, prot: 17, carbs: 2.8, fat: 8.7, cat: "proteina_magra" },
+  soja_texturizada:{ name: "Soja texturizada",          section: "Despensa", unit: "g", price: 0.80, kcal: 330, prot: 50, carbs: 18, fat: 1.5, cat: "legumbre" },
+  tempeh:          { name: "Tempeh",                    section: "Despensa", unit: "g", price: 1.25, kcal: 192, prot: 20, carbs: 7.6, fat: 10.8, cat: "proteina_magra" },
+  seitan:          { name: "Seitán",                    section: "Despensa", unit: "g", price: 0.88, kcal: 140, prot: 24, carbs: 5, fat: 2, cat: "proteina_magra" },
+  edamame:         { name: "Edamame congelado",         section: "Despensa", unit: "g", price: 0.50, kcal: 121, prot: 11.9, carbs: 8.9, fat: 5.2, cat: "legumbre" },
+  bebida_soja:     { name: "Bebida de soja sin azúcar", section: "Lácteos y huevos", unit: "ml", price: 0.11, kcal: 33, prot: 2.9, carbs: 1.7, fat: 1.6, cat: "proteina_magra" },
+  harina_garbanzo: { name: "Harina de garbanzo",        section: "Despensa", unit: "g", price: 0.40, kcal: 387, prot: 22, carbs: 58, fat: 6.7, cat: "legumbre" },
   miel:            { name: "Miel",                      section: "Despensa", unit: "g", price: 0.80, kcal: 304, prot: 0.3, carbs: 82, fat: 0,   cat: "condimento" },
 
   // Frutería
@@ -239,7 +418,7 @@ const RECIPES = [
   },
   {
     id: "yogur_manzana", name: "Yogur griego con manzana y almendras", mealType: "desayuno",
-    tags: ["vegetariano"],
+    tags: ["vegetariano", "sin_gluten"],
     ingredients: [["yogur_griego", 2], ["manzana", 150], ["almendras", 20]],
     steps: [
       "Corta la manzana en dados pequeños.",
@@ -369,7 +548,7 @@ const RECIPES = [
   },
   {
     id: "ensalada_garbanzos", name: "Ensalada de garbanzos, aguacate y queso fresco", mealType: "principal",
-    tags: ["vegetariano"],
+    tags: ["vegetariano", "sin_gluten"],
     ingredients: [["garbanzos", 150], ["aguacate", 1], ["queso_fresco", 100], ["tomate", 100], ["lechuga", 1]],
     steps: [
       "Mezcla los garbanzos escurridos con la lechuga y el tomate troceados.",
@@ -380,25 +559,25 @@ const RECIPES = [
 
   {
     id: "yogur_miel_almendras", name: "Yogur natural con miel y almendras", mealType: "merienda",
-    tags: ["vegetariano"],
+    tags: ["vegetariano", "sin_gluten"],
     ingredients: [["yogur_natural", 1], ["miel", 10], ["almendras", 10]],
     steps: ["Mezcla el yogur con la miel y corona con las almendras."]
   },
   {
     id: "manzana_cacahuete", name: "Manzana con crema de cacahuete", mealType: "merienda",
-    tags: ["vegano", "vegetariano", "economico"],
+    tags: ["vegano", "vegetariano", "economico", "sin_gluten"],
     ingredients: [["manzana", 150], ["crema_cacahuete", 20]],
     steps: ["Corta la manzana en gajos y acompaña con la crema de cacahuete para untar."]
   },
   {
     id: "queso_almendras", name: "Queso curado con almendras", mealType: "merienda",
-    tags: ["vegetariano"],
+    tags: ["vegetariano", "sin_gluten"],
     ingredients: [["queso_curado", 40], ["almendras", 15]],
     steps: ["Sirve el queso en dados junto con las almendras."]
   },
   {
     id: "batido_platano", name: "Batido de plátano y leche", mealType: "merienda",
-    tags: ["vegetariano"],
+    tags: ["vegetariano", "sin_gluten"],
     ingredients: [["platano", 120], ["leche_semi", 200], ["miel", 10]],
     steps: ["Bate el plátano con la leche y la miel hasta que quede cremoso."]
   },
@@ -515,8 +694,267 @@ const RECIPES = [
     tags: ["vegetariano", "sin_gluten", "alto_proteina"],
     ingredients: [["queso_fresco", 200], ["tomate", 120], ["aceite_oliva", 8]],
     steps: ["Sirve el queso fresco con el tomate en dados, un chorrito de aceite y una pizca de sal."]
+  },
+  {
+    id: "queso_batido_avena", name: "Queso batido con avena y plátano", mealType: "desayuno",
+    tags: ["vegetariano", "alto_proteina", "economico"],
+    ingredients: [["queso_fresco", 250], ["avena", 40], ["platano", 80]],
+    steps: [
+      "Pon el queso fresco batido en un bol.",
+      "Añade los copos de avena y deja reposar 2-3 minutos para que se ablanden.",
+      "Corona con el plátano en rodajas."
+    ]
+  },
+  {
+    id: "tortitas_claras", name: "Tortitas de claras y avena", mealType: "desayuno",
+    tags: ["vegetariano", "alto_proteina", "economico"],
+    ingredients: [["claras_huevo", 200], ["avena", 50], ["platano", 60]],
+    steps: [
+      "Tritura las claras con la avena y la mitad del plátano hasta tener una masa lisa.",
+      "Vierte pequeñas porciones en una sartén antiadherente caliente y cuaja 1-2 minutos por cada lado.",
+      "Sirve con el resto del plátano en rodajas."
+    ]
+  },
+  {
+    id: "yogur_soja_avena", name: "Bol de yogur de soja con avena y cacahuete", mealType: "desayuno",
+    tags: ["vegano", "vegetariano", "economico"],
+    ingredients: [["yogur_soja", 2], ["avena", 40], ["platano", 80], ["crema_cacahuete", 10]],
+    steps: [
+      "Mezcla los yogures de soja con la avena.",
+      "Añade el plátano en rodajas y la crema de cacahuete por encima."
+    ]
+  },
+  {
+    id: "tortilla_claras_patata", name: "Tortilla de claras con patata y calabacín", mealType: "principal",
+    tags: ["vegetariano", "sin_gluten", "alto_proteina", "economico"],
+    ingredients: [["claras_huevo", 250], ["huevos", 1], ["patata", 200], ["calabacin", 100], ["aceite_oliva", 8]],
+    steps: [
+      "Corta la patata y el calabacín en láminas finas y hazlos a fuego medio con el aceite, tapados, 12-15 minutos.",
+      "Bate las claras con el huevo y una pizca de sal y mézclalas con la verdura.",
+      "Cuaja la tortilla en la sartén 3-4 minutos por cada lado."
+    ]
+  },
+  {
+    id: "soja_bolonesa", name: "Pasta con boloñesa de soja texturizada", mealType: "principal",
+    tags: ["vegano", "vegetariano", "alto_proteina", "economico"],
+    ingredients: [["soja_texturizada", 50], ["pasta", 70], ["tomate", 200], ["cebolla", 50], ["aceite_oliva", 5]],
+    steps: [
+      "Hidrata la soja texturizada 10 minutos en agua caliente y escúrrela bien.",
+      "Sofríe la cebolla picada con el aceite, añade la soja y después el tomate triturado; cocina 10 minutos.",
+      "Cuece la pasta, escúrrela y mézclala con la salsa."
+    ]
+  },
+  {
+    id: "queso_batido_almendras", name: "Queso batido con almendras y miel", mealType: "merienda",
+    tags: ["vegetariano", "sin_gluten", "alto_proteina", "economico"],
+    ingredients: [["queso_fresco", 200], ["almendras", 10], ["miel", 5]],
+    steps: ["Sirve el queso batido con las almendras troceadas y un hilo de miel."]
+  },
+  {
+    id: "tostada_atun", name: "Tostada integral de atún y tomate", mealType: "merienda",
+    tags: ["alto_proteina", "economico"],
+    ingredients: [["atun_lata", 1], ["pan_integral", 40], ["tomate", 60]],
+    steps: ["Tuesta el pan, ralla o corta el tomate por encima y añade el atún escurrido."]
+  },
+  {
+    id: "yogur_soja_almendras", name: "Yogur de soja con almendras", mealType: "merienda",
+    tags: ["vegano", "vegetariano", "sin_gluten"],
+    ingredients: [["yogur_soja", 2], ["almendras", 10]],
+    steps: ["Sirve los yogures de soja con las almendras troceadas por encima."]
+  },
+  // Recetas sin gluten y con pocos alérgenos, para que haya plan aunque
+  // marques varias alergias a la vez (sobre todo en el desayuno).
+  {
+    id: "tortilla_garbanzo", name: "Tortilla de harina de garbanzo con espinacas", mealType: "desayuno",
+    tags: ["vegano", "vegetariano", "sin_gluten", "economico"],
+    ingredients: [["harina_garbanzo", 60], ["espinacas", 80], ["tomate", 80], ["aceite_oliva", 5]],
+    steps: [
+      "Mezcla la harina de garbanzo con 100 ml de agua y una pizca de sal hasta tener una masa sin grumos.",
+      "Saltea las espinacas con el aceite, vierte la masa por encima y cuaja 3-4 minutos por cada lado.",
+      "Sirve con el tomate en rodajas."
+    ]
+  },
+  {
+    id: "revuelto_tofu", name: "Revuelto de tofu con espinacas y patata", mealType: "desayuno",
+    tags: ["vegano", "vegetariano", "sin_gluten", "alto_proteina"],
+    ingredients: [["tofu", 150], ["espinacas", 60], ["patata", 150], ["aceite_oliva", 5]],
+    steps: [
+      "Corta la patata en dados pequeños y hazla en la sartén con el aceite, tapada, 10-12 minutos.",
+      "Desmenuza el tofu con un tenedor y añádelo con las espinacas y una pizca de sal y cúrcuma.",
+      "Remueve 3-4 minutos hasta que el tofu se caliente y las espinacas reduzcan."
+    ]
+  },
+  {
+    id: "huevos_boniato", name: "Huevos revueltos con boniato y aguacate", mealType: "desayuno",
+    tags: ["vegetariano", "sin_gluten"],
+    ingredients: [["huevos", 2], ["boniato", 150], ["aguacate", 0.5]],
+    steps: [
+      "Cuece el boniato en dados 5 minutos en el microondas tapado, o 10 minutos en agua hirviendo.",
+      "Haz los huevos revueltos en una sartén antiadherente a fuego suave.",
+      "Sirve con el boniato y el aguacate en láminas."
+    ]
+  },
+  {
+    id: "quinoa_fruta", name: "Quinoa con manzana, plátano y canela", mealType: "desayuno",
+    tags: ["vegano", "vegetariano", "sin_gluten", "economico"],
+    ingredients: [["quinoa", 50], ["manzana", 100], ["platano", 80]],
+    steps: [
+      "Lava la quinoa y cuécela 12-15 minutos en el doble de agua (puedes dejarla hecha la noche anterior).",
+      "Añade la manzana en dados, el plátano en rodajas y canela al gusto."
+    ]
+  },
+  {
+    id: "hummus_zanahoria", name: "Hummus casero con palitos de zanahoria", mealType: "merienda",
+    tags: ["vegano", "vegetariano", "sin_gluten", "economico"],
+    ingredients: [["garbanzos", 150], ["aceite_oliva", 8], ["limon", 0.5], ["ajo", 0.5], ["zanahoria", 120]],
+    steps: [
+      "Tritura los garbanzos escurridos con el aceite, el zumo de limón, el ajo, sal y un chorrito de agua hasta que quede cremoso.",
+      "Corta la zanahoria en bastones y úsalos para mojar."
+    ]
+  },
+  {
+    id: "huevos_duros_tomate", name: "Huevos duros con tomate y aceite", mealType: "merienda",
+    tags: ["vegetariano", "sin_gluten", "alto_proteina", "economico"],
+    ingredients: [["huevos", 2], ["tomate", 150], ["aceite_oliva", 3]],
+    steps: [
+      "Cuece los huevos 10 minutos, enfríalos en agua y pélalos.",
+      "Sirve con el tomate en rodajas, un hilo de aceite y sal."
+    ]  },
+  // Recetas veganas con mucha proteína: con las de antes, un plan vegano para
+  // perder grasa no llegaba a la proteína del día (ISSN 2017).
+  {
+    id: "tostada_tofu", name: "Tostadas con revuelto de tofu y tomate", mealType: "desayuno",
+    tags: ["vegano", "vegetariano", "alto_proteina", "economico"],
+    ingredients: [["tofu", 150], ["pan_integral", 60], ["tomate", 80], ["aceite_oliva", 3]],
+    steps: [
+      "Desmenuza el tofu y saltéalo 3-4 minutos con el aceite, sal y una pizca de cúrcuma.",
+      "Tuesta el pan, pon el tomate en rodajas y el revuelto por encima."
+    ]
+  },
+  {
+    id: "avena_bebida_soja", name: "Avena con bebida de soja, plátano y cacahuete", mealType: "desayuno",
+    tags: ["vegano", "vegetariano", "economico"],
+    ingredients: [["avena", 50], ["bebida_soja", 300], ["platano", 80], ["crema_cacahuete", 10]],
+    steps: [
+      "Cuece la avena en la bebida de soja 3-4 minutos, removiendo, hasta que espese.",
+      "Sirve con el plátano en rodajas y la crema de cacahuete por encima."
+    ]
+  },
+  {
+    id: "tempeh_brocoli", name: "Tempeh salteado con brócoli y arroz", mealType: "principal",
+    tags: ["vegano", "vegetariano", "sin_gluten", "alto_proteina"],
+    ingredients: [["tempeh", 120], ["arroz", 60], ["brocoli", 150], ["ajo", 1], ["aceite_oliva", 5]],
+    steps: [
+      "Cuece el arroz 15-18 minutos en agua con sal.",
+      "Corta el tempeh en dados y dóralo con el aceite y el ajo picado 5 minutos.",
+      "Añade el brócoli en ramilletes con un chorrito de agua, tapa y cocina 5 minutos más. Sirve con el arroz."
+    ]
+  },
+  {
+    id: "seitan_patata", name: "Seitán a la plancha con pimiento y patata", mealType: "principal",
+    tags: ["vegano", "vegetariano", "alto_proteina"],
+    ingredients: [["seitan", 150], ["pimiento", 100], ["patata", 200], ["aceite_oliva", 8]],
+    steps: [
+      "Cuece la patata en dados 12 minutos (o 6 minutos en el microondas tapada).",
+      "Haz el pimiento en tiras a la plancha con la mitad del aceite.",
+      "Marca el seitán en filetes 2-3 minutos por lado con el resto del aceite y sirve todo junto."
+    ]
+  },
+  {
+    id: "curry_garbanzo_tofu", name: "Curry de garbanzos y tofu con espinacas", mealType: "principal",
+    tags: ["vegano", "vegetariano", "sin_gluten", "alto_proteina", "economico"],
+    ingredients: [["garbanzos", 150], ["tofu", 120], ["espinacas", 80], ["tomate", 150], ["cebolla", 50], ["aceite_oliva", 5]],
+    steps: [
+      "Sofríe la cebolla picada con el aceite y una cucharadita de curry en polvo.",
+      "Añade el tomate triturado y el tofu en dados; cocina 8 minutos.",
+      "Incorpora los garbanzos escurridos y las espinacas y deja 3 minutos más."
+    ]
+  },
+  {
+    id: "soja_arroz_pimiento", name: "Arroz con soja texturizada y pimiento", mealType: "principal",
+    tags: ["vegano", "vegetariano", "sin_gluten", "alto_proteina", "economico"],
+    ingredients: [["soja_texturizada", 50], ["arroz", 60], ["pimiento", 100], ["tomate", 150], ["cebolla", 50], ["aceite_oliva", 5]],
+    steps: [
+      "Hidrata la soja texturizada 10 minutos en agua caliente y escúrrela.",
+      "Sofríe la cebolla y el pimiento con el aceite, añade la soja y el tomate y cocina 10 minutos.",
+      "Sirve con el arroz cocido."
+    ]
+  },
+  {
+    id: "edamame_quinoa", name: "Bol de quinoa con edamame y zanahoria", mealType: "principal",
+    tags: ["vegano", "vegetariano", "sin_gluten"],
+    ingredients: [["quinoa", 60], ["edamame", 150], ["zanahoria", 80], ["aguacate", 0.33], ["limon", 0.5]],
+    steps: [
+      "Cuece la quinoa 12-15 minutos y el edamame 4 minutos en agua hirviendo.",
+      "Ralla la zanahoria y corta el aguacate en dados.",
+      "Junta todo en un bol y aliña con zumo de limón y sal."
+    ]
+  },
+  {
+    id: "edamame_sal", name: "Edamame con sal y limón", mealType: "merienda",
+    tags: ["vegano", "vegetariano", "sin_gluten", "alto_proteina", "economico"],
+    ingredients: [["edamame", 150], ["limon", 0.25]],
+    steps: ["Cuece el edamame 4 minutos en agua hirviendo, escúrrelo y aliña con sal y unas gotas de limón."]
+  },
+  {
+    id: "batido_soja_platano", name: "Batido de bebida de soja y plátano", mealType: "merienda",
+    tags: ["vegano", "vegetariano", "sin_gluten", "economico"],
+    ingredients: [["bebida_soja", 300], ["platano", 100]],
+    steps: ["Tritura el plátano con la bebida de soja bien fría hasta que quede cremoso."]  },
+  {
+    id: "lentejas_seitan", name: "Lentejas estofadas con seitán", mealType: "principal",
+    tags: ["vegano", "vegetariano", "alto_proteina", "economico"],
+    ingredients: [["lentejas", 70], ["seitan", 80], ["zanahoria", 80], ["tomate", 100], ["cebolla", 50], ["aceite_oliva", 5]],
+    steps: [
+      "Sofríe la cebolla y la zanahoria picadas con el aceite, añade el tomate y el seitán en dados.",
+      "Incorpora las lentejas lavadas y agua hasta cubrir el doble; cuece 30-35 minutos a fuego suave (o usa lentejas de bote y 10 minutos)."
+    ]
+  },
+  {
+    id: "bocadillo_seitan", name: "Bocadillo integral de seitán y pimiento", mealType: "merienda",
+    tags: ["vegano", "vegetariano", "alto_proteina"],
+    ingredients: [["pan_integral", 60], ["seitan", 80], ["pimiento", 60], ["aceite_oliva", 3]],
+    steps: ["Marca el seitán en tiras con el pimiento y el aceite 3-4 minutos y rellena el pan."]
   }
 ];
+
+/* Alérgenos e intolerancias. Seguimos la lista de alérgenos de declaración
+   obligatoria en la UE (Reglamento 1169/2011, anexo II). Son una exclusión
+   estricta: a diferencia de los alimentos que no te gustan, el plan NUNCA los
+   relaja aunque queden pocas recetas. La avena cuenta como gluten salvo que
+   el envase diga "sin gluten" (Reglamento 828/2014). Para la intolerancia a
+   la lactosa quitamos leche, yogures y quesos frescos, pero no el queso
+   curado: casi no tiene lactosa y la EFSA (2010) ve tolerables hasta 12 g
+   de lactosa en una toma. */
+const ALLERGENS = {
+  gluten:       { label: "Gluten (celiaquía)", short: "gluten", emoji: "🌾", refs: ["eu_allergens", "eu_gluten"] },
+  leche:        { label: "Alergia a la leche", short: "leche", emoji: "🥛", refs: ["eu_allergens"] },
+  lactosa:      { label: "Intolerancia a la lactosa", short: "lactosa", emoji: "🧀", refs: ["efsa_lactose"] },
+  huevo:        { label: "Huevo", short: "huevo", emoji: "🥚", refs: ["eu_allergens"] },
+  pescado:      { label: "Pescado", short: "pescado", emoji: "🐟", refs: ["eu_allergens"] },
+  marisco:      { label: "Marisco", short: "marisco", emoji: "🦐", refs: ["eu_allergens"] },
+  frutos_secos: { label: "Frutos secos", short: "frutos secos", emoji: "🌰", refs: ["eu_allergens"] },
+  cacahuete:    { label: "Cacahuete", short: "cacahuete", emoji: "🥜", refs: ["eu_allergens"] },
+  soja:         { label: "Soja", short: "soja", emoji: "🫘", refs: ["eu_allergens"] },
+};
+
+/* Qué alérgenos lleva cada alimento del catálogo (los que no salen aquí no
+   llevan ninguno de la lista). */
+const FOOD_ALLERGENS = {
+  pasta: ["gluten"], avena: ["gluten"], pan_integral: ["gluten"],
+  leche_semi: ["leche", "lactosa"], yogur_griego: ["leche", "lactosa"], yogur_natural: ["leche", "lactosa"],
+  queso_fresco: ["leche", "lactosa"], queso_curado: ["leche"],
+  huevos: ["huevo"], claras_huevo: ["huevo"],
+  salmon: ["pescado"], merluza: ["pescado"], atun_lata: ["pescado"], gambas: ["marisco"],
+  almendras: ["frutos_secos"], crema_cacahuete: ["cacahuete"],
+  tofu: ["soja"], soja_texturizada: ["soja"], yogur_soja: ["soja"],
+  tempeh: ["soja"], edamame: ["soja"], bebida_soja: ["soja"], seitan: ["gluten"],
+};
+
+/* Dietas además de vegetariana y vegana. "Sin cerdo" y "halal" quitan el
+   cerdo; en halal además recordamos comprar la carne con sello halal, porque
+   eso depende de cómo se ha sacrificado el animal y no del alimento. */
+const PORK_FOODS = ["lomo_cerdo"];
 
 /* Cadenas de supermercado con un índice de precio aproximado respecto a
    Mercadona (1.00), a partir de las comparativas anuales de precios de cesta
@@ -548,9 +986,9 @@ const DEFAULT_SUPERMARKET_INDEX = 1.05; // súper de barrio o cadena desconocida
 const FOOD_EMOJI = {
   pollo_pechuga: "🍗", pollo_muslo: "🍗", pavo_filete: "🦃", ternera_picada: "🥩", lomo_cerdo: "🥓",
   salmon: "🐟", merluza: "🐟", gambas: "🦐", atun_lata: "🥫",
-  huevos: "🥚", leche_semi: "🥛", yogur_griego: "🥣", yogur_natural: "🥣", queso_fresco: "🧀", queso_curado: "🧀",
+  huevos: "🥚", leche_semi: "🥛", yogur_griego: "🥣", yogur_natural: "🥣", queso_fresco: "🧀", queso_curado: "🧀", claras_huevo: "🥚", yogur_soja: "🥣",
   arroz: "🍚", pasta: "🍝", avena: "🌾", quinoa: "🌾", lentejas: "🫘", garbanzos: "🫘", pan_integral: "🍞",
-  aceite_oliva: "🫒", almendras: "🌰", crema_cacahuete: "🥜", tofu: "⬜", miel: "🍯",
+  aceite_oliva: "🫒", almendras: "🌰", crema_cacahuete: "🥜", tofu: "⬜", soja_texturizada: "🫘", harina_garbanzo: "🫘", tempeh: "🟫", seitan: "🥩", edamame: "🫛", bebida_soja: "🥛", miel: "🍯",
   platano: "🍌", manzana: "🍎", aguacate: "🥑", tomate: "🍅", brocoli: "🥦", espinacas: "🥬", pimiento: "🫑",
   cebolla: "🧅", limon: "🍋", ajo: "🧄", lechuga: "🥬", calabacin: "🥒", zanahoria: "🥕", patata: "🥔", boniato: "🍠",
 };

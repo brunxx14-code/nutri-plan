@@ -32,13 +32,36 @@ function getRecipeInfo(recipeId) {
   return RECIPE_CACHE[recipeId];
 }
 
+function recipeFoodIds(recipe) {
+  return recipe.ingredients.map(([id]) => id);
+}
+
+/* Alérgenos que lleva una receta, sin repetir, en el orden de ALLERGENS. */
+function recipeAllergens(recipe) {
+  const found = new Set();
+  for (const id of recipeFoodIds(recipe)) for (const a of FOOD_ALLERGENS[id] || []) found.add(a);
+  return Object.keys(ALLERGENS).filter((a) => found.has(a));
+}
+
+function isAllergenSafe(recipe, allergies) {
+  if (!allergies || !allergies.length) return true;
+  return !recipeAllergens(recipe).some((a) => allergies.includes(a));
+}
+
+function fitsDiet(recipe, dietType) {
+  if (dietType === "vegetariano" || dietType === "vegano") return recipe.tags.includes(dietType);
+  if (dietType === "sin_cerdo" || dietType === "halal") {
+    return !recipeFoodIds(recipe).some((id) => PORK_FOODS.includes(id));
+  }
+  return true;
+}
+
 function matchesProfile(recipe, profile) {
-  const { dietType, dislikes } = profile;
-  if (dietType === "vegetariano" && !recipe.tags.includes("vegetariano")) return false;
-  if (dietType === "vegano" && !recipe.tags.includes("vegano")) return false;
+  const { dietType, dislikes, allergies } = profile;
+  if (!fitsDiet(recipe, dietType)) return false;
+  if (!isAllergenSafe(recipe, allergies)) return false;
   if (dislikes && dislikes.length) {
-    const ingredientIds = recipe.ingredients.map(([id]) => id);
-    if (ingredientIds.some((id) => dislikes.includes(id))) return false;
+    if (recipeFoodIds(recipe).some((id) => dislikes.includes(id))) return false;
   }
   return true;
 }
@@ -100,15 +123,14 @@ function generateWeeklyPlan(profile, targetKcal, favorites = []) {
   for (const recipe of RECIPES) {
     if (matchesProfile(recipe, profile)) poolByType[recipe.mealType].push(recipe.id);
   }
-  // Si las restricciones dejan algún hueco vacío, relajamos los "dislikes" para no bloquear la app.
+  // Si las restricciones dejan algún hueco vacío, relajamos primero los
+  // "dislikes" y después la dieta, pero las alergias nunca: son de seguridad.
   for (const type of Object.keys(poolByType)) {
+    const safe = RECIPES.filter((r) => r.mealType === type && isAllergenSafe(r, profile.allergies));
     if (poolByType[type].length === 0) {
-      poolByType[type] = RECIPES.filter((r) => r.mealType === type &&
-        (profile.dietType === "omnivoro" || r.tags.includes(profile.dietType))).map((r) => r.id);
+      poolByType[type] = safe.filter((r) => fitsDiet(r, profile.dietType)).map((r) => r.id);
     }
-    if (poolByType[type].length === 0) {
-      poolByType[type] = RECIPES.filter((r) => r.mealType === type).map((r) => r.id);
-    }
+    if (poolByType[type].length === 0) poolByType[type] = safe.map((r) => r.id);
   }
 
   // las favoritas cuentan doble: salen más a menudo sin repetir el plan entero
@@ -126,7 +148,60 @@ function generateWeeklyPlan(profile, targetKcal, favorites = []) {
   avoidSameLunchAndDinner(plan);
 
   if (profile.weeklyBudget) fitToBudget(plan, profile, poolByType, targetKcal);
+  balanceProtein(plan, profile, poolByType, targetKcal);
   return plan;
+}
+
+function proteinShare(recipeId) {
+  const info = getRecipeInfo(recipeId);
+  return (info.prot * 4) / info.kcal;
+}
+
+function dayProtein(day, targetKcal) {
+  const factor = dayPortionFactor(day, targetKcal);
+  return MEAL_SLOTS.reduce((sum, slot) => sum + getRecipeInfo(day[slot.key]).prot * factor, 0);
+}
+
+/* Las raciones se ajustan a las calorías, pero eso no garantiza llegar a la
+   proteína que necesita cada objetivo (ISSN 2017). Si un día se queda corto,
+   cambiamos el plato con menos proteína por otro del mismo tipo que tenga
+   más, sin salirnos del presupuesto y sin repetir siempre el mismo. */
+const PROTEIN_MIN_SHARE_GAIN = 0.04;
+
+function balanceProtein(plan, profile, poolByType, targetKcal) {
+  const targetProtein = calcTargets(profile).protein;
+  if (!targetProtein) return;
+  const uses = {};
+  for (const day of plan) for (const slot of MEAL_SLOTS) uses[day[slot.key]] = (uses[day[slot.key]] || 0) + 1;
+
+  for (const day of plan) {
+    for (let guard = 0; guard < MEAL_SLOTS.length; guard++) {
+      if (dayProtein(day, targetKcal) >= targetProtein * 0.95) break;
+      const costBefore = profile.weeklyBudget ? planWeeklyCost(plan, targetKcal) : 0;
+      let best = null;
+      for (const slot of MEAL_SLOTS) {
+        const current = day[slot.key];
+        const partner = slot.key === "comida" ? day.cena : slot.key === "cena" ? day.comida : null;
+        for (const id of new Set(poolByType[slot.mealType])) {
+          if (id === current || id === partner) continue;
+          const gain = proteinShare(id) - proteinShare(current);
+          if (gain < PROTEIN_MIN_SHARE_GAIN) continue;
+          if (profile.weeklyBudget) {
+            day[slot.key] = id;
+            const costAfter = planWeeklyCost(plan, targetKcal);
+            day[slot.key] = current;
+            if (costAfter > profile.weeklyBudget && costAfter > costBefore) continue;
+          }
+          const score = gain - (uses[id] || 0) * 0.03; // variedad: penaliza lo ya repetido
+          if (!best || score > best.score) best = { slotKey: slot.key, id, score };
+        }
+      }
+      if (!best) break;
+      uses[day[best.slotKey]]--;
+      day[best.slotKey] = best.id;
+      uses[best.id] = (uses[best.id] || 0) + 1;
+    }
+  }
 }
 
 /* Comida y cena salen del mismo grupo de recetas: si un día coinciden,
@@ -229,25 +304,47 @@ function swapAlternatives(recipeId, profile, limit = 5) {
     .map((a) => a.info);
 }
 
-/* Explica, en 2 frases, por qué esta receta encaja en el plan de esta persona. */
-function explainRecipe(recipe, info, profile, slotLabel) {
+/* Un extra de proteína que esta persona pueda tomar según su dieta y alergias. */
+function proteinSide(profile) {
+  const allergies = profile.allergies || [];
+  const noDairy = profile.dietType === "vegano" || allergies.includes("leche") || allergies.includes("lactosa");
+  if (!noDairy) return "un yogur o un vaso de leche";
+  if (!allergies.includes("soja")) return "un yogur de soja o un vaso de bebida de soja";
+  return "una ración de legumbre";
+}
+
+/* Explica por qué esta receta encaja en el plan de esta persona, con las
+   fuentes que lo respaldan. Devuelve una lista de { text, refs }.
+   factor = cuánto se ha escalado la ración para ese día. */
+function explainRecipe(recipe, info, profile, slotLabel, factor = 1) {
+  const prot = Math.round(info.prot * factor);
+  const carbs = Math.round(info.carbs * factor);
+  const fat = Math.round(info.fat * factor);
   const proteinKcalShare = (info.prot * 4) / info.kcal;
-  const sentences = [];
+  const items = [];
+  const add = (text, refs = []) => items.push({ text, refs });
 
   if (profile.goal === "perder") {
-    sentences.push(
-      proteinKcalShare > 0.25
-        ? `Como tu objetivo es perder grasa, en la ${slotLabel.toLowerCase()} priorizamos platos con bastante proteína (${Math.round(info.prot)} g): ayuda a saciarte y a conservar músculo mientras comes por debajo de tu gasto.`
-        : `Es una opción ligera (${Math.round(info.kcal)} kcal) que encaja con el déficit calórico que necesitas para perder grasa sin pasar hambre.`
-    );
+    if (proteinKcalShare >= 0.25) {
+      add(`Para perder grasa, este plato te da ${prot} g de proteína con pocas calorías: en déficit, la proteína ayuda a no perder músculo y es lo que más sacia.`, ["leidy", "helms"]);
+    } else {
+      add(`Este plato tiene menos proteína (${prot} g), así que el resto de comidas de tu día la compensan. Su ración está ajustada para que el día cuadre con tu déficit.`);
+    }
   } else if (profile.goal === "ganar") {
-    sentences.push(
-      `Como tu objetivo es ganar músculo, esta receta aporta ${Math.round(info.prot)} g de proteína y ${Math.round(info.carbs)} g de carbohidratos: la combinación que ayuda a recuperarte del entrenamiento y a crecer.`
-    );
+    add(`Para ganar músculo, este plato te da ${prot} g de proteína y ${carbs} g de carbohidratos: la proteína es la materia prima del músculo y los carbohidratos te dan energía para entrenar fuerte.`, ["jager", "acsm"]);
   } else {
-    sentences.push(
-      `Mantiene un buen equilibrio entre proteína (${Math.round(info.prot)} g), carbohidratos (${Math.round(info.carbs)} g) y grasas (${Math.round(info.fat)} g), acorde a tu objetivo de mantenimiento.`
-    );
+    add(`Mantiene un buen equilibrio entre proteína (${prot} g), carbohidratos (${carbs} g) y grasas (${fat} g), acorde a tu objetivo de mantenimiento.`, ["who"]);
+  }
+
+  // Dosis de proteína por comida: ~0,4 g/kg en las comidas principales.
+  if (recipe.mealType !== "merienda" && profile.weightKg) {
+    const ref = proteinReferenceWeight(profile).kg;
+    const dose = Math.round(Math.max(20, ref * 0.4) / 5) * 5;
+    if (prot >= dose * 0.8) {
+      add(`Con ${prot} g llegas a la cantidad de proteína por comida (unos ${dose} g para ti) que mejor aprovecha el músculo.`, ["schoenfeld_aragon"]);
+    } else if (profile.goal !== "mantener") {
+      add(`Para aprovechar mejor la proteína conviene llegar a unos ${dose} g por comida; si te apetece, acompáñalo de ${proteinSide(profile)}.`, ["schoenfeld_aragon"]);
+    }
   }
 
   const mainIngredient = [...recipe.ingredients]
@@ -261,14 +358,53 @@ function explainRecipe(recipe, info, profile, slotLabel) {
 
   if (mainIngredient) {
     const role = FOOD_ROLES[mainIngredient.food.cat];
-    sentences.push(`${mainIngredient.food.name} es tu ${role.label.toLowerCase()} principal aquí: ${role.why.toLowerCase()}`);
+    add(`${mainIngredient.food.name} es tu ${role.label.toLowerCase()} principal aquí: ${role.why.toLowerCase()}`, role.refs);
   }
 
-  return sentences;
+  if (profile.dietType === "vegano" && recipe.mealType === "principal") {
+    add("La proteína vegetal se aprovecha un poco peor, pero mezclando legumbres, soja y cereales durante el día y llegando a tu proteína diaria se gana músculo igual que con proteína animal.", ["mariotti", "hevia"]);
+  }
+
+  const hasVeg = recipe.ingredients.some(([id]) => ["verdura", "legumbre", "fruta"].includes(FOODS[id].cat));
+  if (hasVeg) {
+    add("Lleva verdura, fruta o legumbre: la OMS recomienda al menos 400 g al día de frutas y verduras, y la fibra que aportan se asocia con menos riesgo cardiovascular y de diabetes.", ["who", "reynolds"]);
+  }
+
+  return items;
 }
 
-function formatQty(qty, unit) {
-  if (unit === "ud") return `${Math.round(qty)} ud`;
-  if (unit === "ml") return qty >= 1000 ? `${(qty / 1000).toFixed(2)} l` : `${Math.round(qty)} ml`;
-  return qty >= 1000 ? `${(qty / 1000).toFixed(2)} kg` : `${Math.round(qty)} g`;
+/* Unidades en cuartos: 0,25 de lechuga es "¼ ud", no "0 ud". En la lista de
+   la compra ({ buy: true }) se redondea hacia arriba: no se compra media lechuga. */
+const FRACTIONS = { 0: "", 1: "¼", 2: "½", 3: "¾" };
+function formatUnits(qty, buy) {
+  if (buy) return String(Math.max(1, Math.ceil(qty - 0.05)));
+  const quarters = Math.max(1, Math.round(qty * 4));
+  const whole = Math.floor(quarters / 4);
+  const frac = FRACTIONS[quarters % 4];
+  return whole && frac ? `${whole}${frac}` : whole ? String(whole) : frac;
+}
+
+/* Euros con dos decimales: coma en español (0,72 €), punto en inglés (0.72 €). */
+function euro(n) {
+  return localDecimal(Number(n).toFixed(2));
+}
+
+/* Precio con su símbolo: «1,42 €» en español y «€1.42» en inglés */
+function euroLabel(n) {
+  return typeof currentLang !== "undefined" && currentLang === "en" ? `€${euro(n)}` : `${euro(n)} €`;
+}
+
+function localDecimal(s) {
+  return typeof currentLang === "undefined" || currentLang === "es" ? s.replace(".", ",") : s;
+}
+
+/* Kilos y litros con hasta dos decimales, sin ceros de más: 1,5 kg, 1,25 l. */
+function bigUnit(n) {
+  return localDecimal(String(Number(n.toFixed(2))));
+}
+
+function formatQty(qty, unit, { buy = false } = {}) {
+  if (unit === "ud") return `${formatUnits(qty, buy)} ud`;
+  if (unit === "ml") return qty >= 1000 ? `${bigUnit(qty / 1000)} l` : `${Math.round(qty)} ml`;
+  return qty >= 1000 ? `${bigUnit(qty / 1000)} kg` : `${Math.round(qty)} g`;
 }
